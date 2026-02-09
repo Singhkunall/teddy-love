@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For My Universe ❤️</title>
+
+<script defer src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@300;500&display=swap');
+
+body { margin:0; overflow:hidden; font-family:'Quicksand',sans-serif; background:#050011; }
+
+/* --- REFINED BIOMETRIC UI --- */
+#webcam-container {
+    position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 300px; height: 300px; border-radius: 20px;
+    border: 2px solid rgba(255, 77, 109, 0.3); overflow: hidden;
+    display: none; z-index: 10000; background: #000;
+    box-shadow: 0 0 30px rgba(255, 77, 109, 0.2); transition: all 0.5s ease;
+}
+#webcam-video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+.corner-bracket { position: absolute; width: 30px; height: 30px; border: 4px solid #ff4d6d; z-index: 10002; transition: border-color 0.5s; }
+.top-left { top: 10px; left: 10px; border-right: 0; border-bottom: 0; }
+.top-right { top: 10px; right: 10px; border-left: 0; border-bottom: 0; }
+.bottom-left { bottom: 10px; left: 10px; border-right: 0; border-top: 0; }
+.bottom-right { bottom: 10px; right: 10px; border-left: 0; border-top: 0; }
+.scan-line { position: absolute; width: 100%; height: 4px; background: #ff4d6d; box-shadow: 0 0 20px #ff4d6d; top: 0; animation: scan 2s linear infinite; z-index: 10001; }
+@keyframes scan { 0% { top: 0; } 100% { top: 100%; } }
+.scanning-text { position: absolute; bottom: 20px; width: 100%; text-align: center; color: #ff4d6d; font-size: 0.9rem; font-weight: bold; text-transform: uppercase; letter-spacing: 2px; z-index: 10003; text-shadow: 0 0 10px #ff4d6d; }
+
+/* --- UNIVERSE UI --- */
+#start-screen { position:fixed; inset:0; z-index:9999; background: radial-gradient(circle, #1a0b2e 0%, #000000 100%); display:flex; flex-direction:column; align-items:center; justify-content:center; color:white; transition:opacity 1s; }
+.start-btn { margin-top:20px;padding:15px 40px;font-size:1.2rem; background:transparent;border:1px solid #ff4d6d; color:#ff4d6d;border-radius:50px;cursor:pointer; transition:.3s;text-transform:uppercase;letter-spacing:2px; }
+.start-btn:hover:not(:disabled) { background:#ff4d6d;color:white; box-shadow:0 0 40px #ff4d6d; }
+#ui-layer { position:absolute;top:0;left:0;width:100%;height:100%; pointer-events:none;display:flex;flex-direction:column; justify-content:space-between;padding:20px; box-sizing:border-box;z-index:10; opacity:0;transition:opacity 2s; }
+h1 { font-family:'Dancing Script',cursive; font-size:3rem;margin:0; color:#ff4d6d; text-shadow:0 0 20px #ff4d6d,0 0 60px #ff4d6d; text-align: center; }
+.love-note { position:absolute;bottom:100px;left:50%; transform:translateX(-50%); width:80%;max-width:600px;text-align:center; color:white;font-size:1.2rem;line-height:1.6; background:rgba(0,0,0,0.35); padding:20px;border-radius:15px; backdrop-filter:blur(8px); border:1px solid rgba(255,77,109,.4); pointer-events:auto; }
+
+/* Big Teddy Styles */
+.big-teddy { position: fixed; bottom: -250px; font-size: 150px; transition: all 1.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); z-index: 100; filter: drop-shadow(0 0 20px rgba(255, 77, 109, 0.5)); display: flex; flex-direction: column; align-items: center; }
+.teddy-label { background: white; color: #ff4d6d; font-size: 1rem; padding: 8px 15px; border-radius: 20px; font-weight: bold; margin-top: -20px; box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+.teddy-left { left: -300px; transform: rotate(15deg); } .teddy-right { right: -300px; transform: rotate(-15deg); }
+.teddy-active-left { left: 5%; bottom: 50px; } .teddy-active-right { right: 5%; bottom: 50px; }
+.petal { position: fixed; top: -50px; z-index: 1; pointer-events: none; animation: fall linear forwards; }
+@keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+.cursor { position:fixed; width:30px;height:30px; pointer-events:none; display: flex; justify-content: center; align-items: center; font-size: 25px; transform:translate(-50%,-50%); z-index: 99999; }
+#hidden-photo { position:absolute;top:50%;left:50%; transform:translate(-50%,-50%) scale(0); width:250px;height:250px;border-radius:50%; background:rgba(255,255,255,.1); display:flex;justify-content:center;align-items:center; box-shadow:0 0 50px rgba(255,77,109,.5); transition:transform 1.5s cubic-bezier(.175,.885,.32,1.275); z-index:5;overflow:hidden;border:4px solid #ff4d6d; }
+#hidden-photo img { width:100%;height:100%;object-fit:cover }
+#hug-btn { position:absolute;bottom:30px;left:50%; transform:translateX(-50%); background:linear-gradient(45deg,#ff4d6d,#ff758c); color:white;border:none;padding:15px 40px; border-radius:50px;font-size:1.2rem; font-weight:bold;cursor:pointer; box-shadow:0 5px 20px rgba(255,77,109,.4); pointer-events:auto; display:none; }
+.float-heart { position:absolute; font-size:14px; animation:floatUp linear forwards; opacity:.8; white-space: nowrap; }
+@keyframes floatUp { from{transform:translateY(0) scale(1);opacity:1} to{transform:translateY(-200px) scale(1.6);opacity:0} }
+</style>
+</head>
+
+<body>
+
+<div class="cursor" id="cursor">❤️</div>
+
+<div id="webcam-container">
+    <div class="corner-bracket top-left"></div>
+    <div class="corner-bracket top-right"></div>
+    <div class="corner-bracket bottom-left"></div>
+    <div class="corner-bracket bottom-right"></div>
+    <div class="scanning-text" id="status-text">Analyzing Biometrics...</div>
+    <video id="webcam-video" autoplay muted playsinline></video>
+    <div class="scan-line"></div>
+</div>
+
+<div id="start-screen">
+    <div id="loading-text" style="font-size:1.5rem;letter-spacing:3px;margin-bottom:10px;">LONG DISTANCE PROTOCOL</div>
+    <button class="start-btn" id="start-btn" onclick="startBiometric()">Connect to Her Heart</button>
+</div>
+
+<div id="ui-layer">
+    <div class="header">
+        <h1>Happy Teddy Day, Khusi</h1>
+        <p style="letter-spacing:2px;font-size:.8rem;text-transform:uppercase; text-align:center; color:white;">You are my favorite notification</p>
+    </div>
+    <div class="love-note" id="typing-text"></div>
+    <button id="hug-btn" onclick="sendVirtualHug()">SEND HUGE BEAR HUG 🧸</button>
+</div>
+
+<div id="hidden-photo">
+    <img src="us.jpg" alt="Us" onerror="this.src='https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif'">
+</div>
+
+<audio id="bgm" src="song.mp3" loop></audio>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<script>
+// --- 1. YOUR BIOMETRIC DATA ---
+const boyDescriptor = new Float32Array([-0.12622971832752228,0.09890270233154297,0.06459003686904907,-0.043304506689310074,-0.013752693310379982,-0.007088400889188051,-0.03809787333011627,-0.03813418000936508,0.19435173273086548,-0.08626377582550049,0.2783195972442627,-0.0656241774559021,-0.2267722338438034,-0.09443096071481705,-0.0307820625603199,0.10329680144786835,-0.11481811851263046,-0.13027261197566986,-0.06374749541282654,-0.11329974979162216,0.030240781605243683,0.03482677782542343,0.05563226714730263,-0.001379890483804047,-0.19194887578487396,-0.35249629616737366,-0.09421081840991974,-0.10328219830989838,0.009618139825761318,-0.057022739201784134,-0.06701231747865677,0.011346622370183468,-0.21602120995521545,-0.07870231568813324,0.015349503606557846,0.08942082524299622,-0.08677782118320465,-0.03100985661149025,0.18387052416801453,0.07504329085350037,-0.061045993119478226,-0.058871813118457794,0.031904689967632294,0.32725995779037476,0.14258836209774017,0.06883470714092255,0.0247466042637825,-0.0701579749584198,0.01814938150346279,-0.2675228714942932,0.08625370264053345,0.16507400572299957,0.10042448341846466,0.06564516574144363,0.14359767735004425,-0.12494230270385742,0.02248348854482174,0.07503928989171982,-0.15330387651920319,0.06451363116502762,0.015502408146858215,0.017742745578289032,-0.01962251588702202,-0.06421027332544327,0.29512619972229004,0.10292331129312515,-0.10921221226453781,-0.06234573572874069,0.14809051156044006,-0.10549473017454147,0.028524989262223244,0.09112010151147842,-0.058945342898368835,-0.2270362377166748,-0.23307892680168152,0.08222951740026474,0.44920504093170166,0.14296191930770874,-0.16923388838768005,0.0326637364923954,-0.09736442565917969,-0.10890956223011017,0.08283532410860062,0.018657267093658447,-0.13372069597244263,0.07322262227535248,-0.12506170570850372,0.04092441126704216,0.202943816781044,-0.03381003811955452,-0.010349796153604984,0.21084897220134735,-0.002353611635044217,0.00152162357699126,0.09261700510978699,-0.007861057296395302,-0.13198475539684296,-0.006919052451848984,-0.13889998197555542,-0.021905386820435524,0.003878982039168477,-0.14772824943065643,-0.0370069220662117,0.042676713317632675,-0.163969948887825,0.08275476843118668,0.028553728014230728,-0.1245959922671318,-0.07301343977451324,-0.009405172429978848,-0.13340315222740173,-0.08142859488725662,0.14065039157867432,-0.29583850502967834,0.08130649477243423,0.14041437208652496,0.037721432745456696,0.22607222199440002,0.08366548269987106,0.08543681353330612,-0.013951488770544529,0.0028127648402005434,-0.06979576498270035,-0.052919454872608185,-0.009268674068152905,0.0035358432214707136,0.05645890161395073,0.03267628327012062]);
+const girlDescriptor = new Float32Array([-0.11455125361680984,0.04120052233338356,0.08012751489877701,-0.11029879003763199,-0.19799941778182983,0.08242930471897125,-0.02261369116604328,-0.07883980125188828,0.1599942445755005,-0.21529550850391388,0.17017607390880585,-0.07381847500801086,-0.2183474749326706,0.060299281030893326,-0.05671752989292145,0.19722478091716766,-0.08033983409404755,-0.1640959531068802,-0.04028603807091713,-0.03303572162985802,-0.0031258296221494675,0.027680087834596634,0.03437405824661255,0.1639954149723053,-0.1235322654247284,-0.4233037829399109,-0.05997796356678009,-0.06994716078042984,-0.05764693394303322,-0.06187596917152405,-0.07395470142364502,0.028526706621050835,-0.22973965108394623,-0.012706867419183254,-0.015763964504003525,0.11841870099306107,-0.08207425475120544,-0.06407412141561508,0.21424105763435364,0.04203902184963226,-0.2715032696723938,0.052942607551813126,0.06594660878181458,0.2509775757789612,0.1120990440249443,0.0397660918533802,0.05049651116132736,-0.10411318391561508,0.08540984988212585,-0.2639009356498718,0.07017310708761215,0.14190545678138733,0.019470443949103355,0.04394862428307533,0.00018999383610207587,-0.11405779421329498,0.016858980059623718,0.0924694612622261,-0.14816288650035858,0.0433984100818634,0.07879189401865005,-0.00968952290713787,0.0025176804047077894,-0.10998276621103287,0.2675137519836426,0.15567418932914734,-0.12039300799369812,-0.12347142398357391,0.14534786343574524,-0.18697459995746613,-0.06694836914539337,0.0136711485683918,-0.12338890880346298,-0.20315898954868317,-0.25073301792144775,0.07630620151758194,0.4418623447418213,0.23581916093826294,-0.14164482057094574,0.03494526445865631,-0.05039471387863159,-0.004662675783038139,0.07314672321081161,0.1977701187133789,-0.020304648205637932,0.05868368223309517,0.010922158136963844,0.10717775672674179,0.16683495044708252,0.008165800012648106,-0.0037069753743708134,0.25263524055480957,0.05007144808769226,0.06939437985420227,0.04525985196232796,0.09629888087511063,-0.16056478023529053,0.021216100081801414,-0.18263645470142365,0.040270961821079254,-0.0481397807598114,0.04040880128741264,0.06931993365287781,0.125797837972641,-0.21394187211990356,0.2310432493686676,-0.09734740853309631,-0.08431713283061981,-0.0017163421725854278,0.11862466484308243,-0.07202187180519104,-0.07480048388242722,0.08405496925115585,-0.2120857685804367,0.10511158406734467,0.1657516211271286,0.029068268835544586,0.17982961237430573,0.14141876995563507,0.08635008335113525,0.046536434441804886,0.0020257451105862856,-0.22706018388271332,-0.048696067184209824,0.11564971506595612,-0.07442440837621689,0.10425565391778946,0.0494532585144043]);
+
+const reasons = ["Your smile lights up my world 🌎", "You're my best friend 💖", "Your voice is my favorite sound 🎵", "I love how you care for me 🫂", "You make me the happiest person! ✨"];
+
+// --- 2. PROFESSIONAL FACE MATCHER ---
+async function startBiometric() {
+    const btn = document.getElementById('start-btn');
+    const loadingText = document.getElementById('loading-text');
+    const statusText = document.getElementById('status-text');
+    
+    btn.disabled = true;
+    loadingText.innerText = "INITIALIZING SYSTEM...";
+
+    try {
+        const MODEL_URL = 'https://justadudewhohacks.github.io/face-api.js/models';
+        await Promise.all([
+            faceapi.nets.ssdMobilenetv1.loadFromUri(MODEL_URL),
+            faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
+            faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
+        ]);
+
+        loadingText.innerText = "SCANNING...";
+        document.getElementById('webcam-container').style.display = 'block';
+
+        const stream = await navigator.mediaDevices.getUserMedia({ video: {} });
+        const video = document.getElementById('webcam-video');
+        video.srcObject = stream;
+        video.onloadedmetadata = () => video.play();
+
+        // ** CREATE MATCHER WITH STRICT THRESHOLD (0.45) **
+        const labeledDescriptors = [
+            new faceapi.LabeledFaceDescriptors('ADMIN', [boyDescriptor]),
+            new faceapi.LabeledFaceDescriptors('KHUSI', [girlDescriptor])
+        ];
+        const faceMatcher = new faceapi.FaceMatcher(labeledDescriptors, 0.45);
+
+        const checkFace = setInterval(async () => {
+            const detection = await faceapi.detectSingleFace(video, new faceapi.SsdMobilenetv1Options()).withFaceLandmarks().withFaceDescriptor();
+            
+            if (detection) {
+                // Let the matcher verify the identity
+                const bestMatch = faceMatcher.findBestMatch(detection.descriptor);
+                
+                if (bestMatch.label !== 'unknown') {
+                    clearInterval(checkFace);
+                    
+                    // ACCESS GRANTED
+                    statusText.innerText = `IDENTITY VERIFIED: ${bestMatch.label} ❤️`;
+                    statusText.style.color = "#00ff88";
+                    document.querySelectorAll('.corner-bracket').forEach(b => b.style.borderColor = "#00ff88");
+                    document.getElementById('webcam-container').style.boxShadow = "0 0 50px #00ff88";
+
+                    setTimeout(() => {
+                        stream.getTracks().forEach(track => track.stop());
+                        document.getElementById('webcam-container').style.opacity = '0';
+                        setTimeout(() => {
+                            document.getElementById('webcam-container').style.display = 'none';
+                            initExperience();
+                        }, 500);
+                    }, 1500);
+
+                } else {
+                    // ACCESS DENIED
+                    statusText.innerText = `ACCESS DENIED: ${bestMatch.distance.toFixed(2)}`; // Shows distance for debugging
+                    statusText.style.color = "#ff4d6d";
+                    document.querySelectorAll('.corner-bracket').forEach(b => b.style.borderColor = "#ff4d6d");
+                    document.getElementById('webcam-container').style.boxShadow = "0 0 30px #ff4d6d";
+                }
+            }
+        }, 500);
+
+    } catch (err) {
+        console.error(err);
+        alert("Camera Access Required. Please refresh.");
+        // initExperience();
+
+        location.reload();
+    }
+}
+
+// --- 3. UNIVERSE LOGIC ---
+document.addEventListener("mousemove",e=>{
+    const cursor = document.getElementById('cursor');
+    cursor.style.left=e.clientX+"px";
+    cursor.style.top=e.clientY+"px";
+});
+
+document.addEventListener("click",e=>{
+    for(let k=0;k<6;k++){
+        let h=document.createElement("div");
+        h.className="float-heart";
+        const icons = ["❤️", "🧸", "✨", "🌸"];
+        h.textContent = icons[Math.floor(Math.random() * icons.length)];
+        h.style.left=e.clientX+"px";
+        h.style.top=e.clientY+"px";
+        h.style.animationDuration=(2+Math.random()*2)+"s";
+        document.body.appendChild(h);
+        setTimeout(()=>h.remove(),4000);
+    }
+    let reasonText = document.createElement("div");
+    reasonText.className = "float-heart";
+    reasonText.textContent = reasons[Math.floor(Math.random() * reasons.length)];
+    reasonText.style.left = e.clientX + "px";
+    reasonText.style.top = (e.clientY - 40) + "px";
+    reasonText.style.color = "white";
+    reasonText.style.fontWeight = "bold";
+    document.body.appendChild(reasonText);
+    setTimeout(()=>reasonText.remove(),3000);
+});
+
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(75,window.innerWidth/window.innerHeight,0.1,1000);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setSize(window.innerWidth,window.innerHeight);
+document.body.appendChild(renderer.domElement);
+camera.position.z=130;
+
+const particlesGeometry=new THREE.BufferGeometry();
+const posArray=new Float32Array(4000*3);
+function getHeartPosition(t){
+    return {x: 16*Math.pow(Math.sin(t),3), y: 13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t)};
+}
+for(let i=0;i<4000;i++){
+    const t=Math.random()*Math.PI*2;
+    const pos=getHeartPosition(t);
+    posArray[i*3]=(pos.x*3.5)+(Math.random()-.5)*2;
+    posArray[i*3+1]=(pos.y*3.5)+(Math.random()-.5)*2;
+    posArray[i*3+2]=(Math.random()-.5)*50;
+}
+particlesGeometry.setAttribute('position',new THREE.BufferAttribute(posArray,3));
+const particlesMesh=new THREE.Points(particlesGeometry,new THREE.PointsMaterial({size:.8, color: 0xff4d6d, blending:THREE.AdditiveBlending, transparent:true, opacity:.8}));
+scene.add(particlesMesh);
+
+function animate(){
+    requestAnimationFrame(animate);
+    particlesMesh.rotation.y+=.002;
+    renderer.render(scene,camera);
+}
+animate();
+
+function initExperience(){
+    document.getElementById('start-screen').style.opacity=0;
+    setTimeout(()=>document.getElementById('start-screen').style.display='none',1000);
+    const bgm=document.getElementById('bgm');
+    bgm.volume=.5; bgm.play().catch(()=>{});
+    document.getElementById('ui-layer').style.opacity=1;
+    setInterval(createPetal, 300);
+    typeWriter();
+}
+
+let i=0;
+const message = "Suno, sach batau toh aaj tumhe bohot miss kar raha hu. Mann kar raha hai bas udd ke aa jau aur tumhe zor se hug kar lu. 🥺 Filhal is chote se universe se kaam chala lo, par asli wala hug udhaar raha jab hum milenge. Happy Teddy Day my love ❤️";
+function typeWriter(){
+    if(i<message.length){
+        document.getElementById('typing-text').innerHTML+=message.charAt(i);
+        i++; setTimeout(typeWriter,50);
+    }else{
+        document.getElementById('hug-btn').style.display="block";
+        document.getElementById('hidden-photo').style.transform="translate(-50%,-50%) scale(1)";
+    }
+}
+
+function sendVirtualHug() {
+    confetti({particleCount: 150, spread: 70, origin: {y: 0.6}, colors: ['#ff4d6d', '#ffffff']});
+    const tLeft = document.createElement('div'); tLeft.className = 'big-teddy teddy-left'; tLeft.innerHTML = `🧸<div class="teddy-label">I'm coming for a real hug soon!</div>`;
+    const tRight = document.createElement('div'); tRight.className = 'big-teddy teddy-right'; tRight.innerHTML = `🧸<div class="teddy-label">Stay this cute forever, Khusi!</div>`;
+    document.body.appendChild(tLeft); document.body.appendChild(tRight);
+    setTimeout(() => { tLeft.classList.add('teddy-active-left'); tRight.classList.add('teddy-active-right'); }, 100);
+    document.querySelector('h1').innerHTML = "I Love You So Much!";
+    document.getElementById('hug-btn').style.display = 'none';
+}
+
+function createPetal() {
+    const petal = document.createElement('div'); petal.className = 'petal'; petal.innerHTML = '🌸';
+    petal.style.left = Math.random() * 100 + 'vw'; petal.style.fontSize = (Math.random() * 20 + 10) + 'px';
+    petal.style.animationDuration = (Math.random() * 3 + 4) + 's'; document.body.appendChild(petal);
+    setTimeout(() => petal.remove(), 7000);
+}
+</script>
+</body>
+</html>
